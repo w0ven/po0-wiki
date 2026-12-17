@@ -19,7 +19,7 @@ Po0 的「鸡险」增值服务附带防火墙白名单：开启后**只有白�
 
 ## 原理（30 秒）
 
-- 客户端定期（+ 网络切换时）向 po0 官方 IP 端点发 `POST https://<官方IP>/api/firewall/你的token/add`
+- 客户端定期（+ 网络切换时）向 po0 官方 IP 端点发 `POST https://<官方IP>/api/firewall/你的token/add`（完整地址见下方「复制添加脚本」，脚本与模块已内置，无需手填）
 - 服务端按请求来源识别 **/24 网段**，幂等加白：已在白名单就不占坑、不推进淘汰
 - 上限 5 个网段，满了按最早写入 FIFO 淘汰；被挤掉的设备下个周期自动补回（**自愈**）
 - 直连官方 IP 不走域名，普通按域名分流的代理不会劫持，**基本无需分流配置**
@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File i.ps1 -Tokens "pgnfw_你的token"
 
 ### 安卓
 
-安卓代理客户端没有 iOS 那样的脚本引擎，用自动化 App 做，**不依赖代理客户端**。推荐 **MacroDroid**（免 root），建 2 个宏，动作都是 `HTTP 请求`（方法 **POST**，URL `https://<官方IP>/api/firewall/pgnfw_你的token/add`）：
+安卓代理客户端没有 iOS 那样的脚本引擎，用自动化 App 做，**不依赖代理客户端**。推荐 **MacroDroid**（免 root），建 2 个宏，动作都是 `HTTP 请求`（方法 **POST**，URL `https://<官方IP>/api/firewall/pgnfw_你的token/add`，完整地址从控制台「复制添加脚本」里复制，或在 [po0fw.uuuz.de](https://po0fw.uuuz.de/) 粘贴 token 自动生成）：
 
 1. 触发器「网络连接变化」→ 切网即时加白
 2. 触发器「定期触发」15 分钟 → **兜底捕捉静默换 IP**（Wi-Fi 没断但公网 IP 变了、蜂窝换 IP 等）；加「网络已连接」约束
@@ -118,7 +118,7 @@ PO0FW_TOKENS="pgnfw_家宽路由@0,pgnfw_其他机器"
 同上，定时兜底捕捉，最迟一个周期（10~15 分钟）。蜂窝 IP 变化频繁且跨段，重度蜂窝用户建议用 iOS 代理客户端模块（有 cron）或安卓 MacroDroid（定时宏），别只靠快捷指令。
 
 **Q：挂着代理会把代理节点 IP 加白吗？**
-一般不会：请求直连官方 IP，按域名分流的代理碰不到。只有 TUN/透明代理全局接管才可能，加一条规则即可：
+一般不会：请求直连官方 IP，按域名分流的代理碰不到。只有 TUN/透明代理全局接管才可能，加一条直连规则即可（`<官方IP>` 换成加白地址里的 IP；po0fw 的代理客户端模块已内置此规则）：
 
 ```text
 IP-CIDR,<官方IP>/32,DIRECT,no-resolve
